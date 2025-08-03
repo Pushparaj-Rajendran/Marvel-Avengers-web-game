@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marvel Avengers: Infinity Protocol</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #fff;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .game-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            background: radial-gradient(ellipse at center, rgba(29, 78, 216, 0.15) 0%, transparent 70%);
+        }
+        
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs><style>.star{fill:%23fff;opacity:0.8}</style></defs><circle class="star" cx="100" cy="100" r="1"/><circle class="star" cx="300" cy="200" r="0.5"/><circle class="star" cx="500" cy="150" r="1.5"/><circle class="star" cx="700" cy="300" r="0.8"/><circle class="star" cx="200" cy="400" r="1"/><circle class="star" cx="800" cy="450" r="0.6"/><circle class="star" cx="400" cy="600" r="1.2"/><circle class="star" cx="600" cy="700" r="0.9"/><circle class="star" cx="150" cy="800" r="0.7"/><circle class="star" cx="900" cy="200" r="1.1"/></svg>') repeat;
+            animation: twinkle 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes twinkle {
+            0% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+        
+        .main-menu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(45deg, rgba(220, 38, 127, 0.1), rgba(37, 99, 235, 0.1));
+            z-index: 100;
+        }
+        
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, #dc2626, #2563eb, #7c3aed);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: logoGlow 3s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(37, 99, 235, 0.5);
+            margin-bottom: 2rem;
+        }
+        
+        @keyframes logoGlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .menu-btn {
+            background: linear-gradient(45deg, rgba(220, 38, 127, 0.3), rgba(37, 99, 235, 0.3));
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .menu-btn:hover {
+            background: linear-gradient(45deg, rgba(220, 38, 127, 0.6), rgba(37, 99, 235, 0.6));
+            border-color: rgba(255, 255, 255, 0.6);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+        }
+        
+        .menu-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .menu-btn:hover::before {
+            left: 100%;
+        }
+        
+        .character-select {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            z-index: 99;
+        }
+        
+        .character-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            margin-top: 5rem;
+        }
+        
+        .character-card {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .character-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            border-color: var(--character-color);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 30px var(--character-color);
+        }
+        
+        .character-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            background: var(--character-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            border: 3px solid var(--character-color);
+            box-shadow: 0 0 20px var(--character-color);
+        }
+        
+        .character-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--character-color);
+        }
+        
+        .character-power {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 1rem;
+        }
+        
+        .character-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+        }
+        
+        .game-screen {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            z-index: 98;
+        }
+        
+        .hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            z-index: 101;
+        }
+        
+        .health-bar {
+            width: 200px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #dc2626, #f59e0b);
+            width: 100%;
+            transition: width 0.3s ease;
+        }
+        
+        .energy-bar {
+            width: 150px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            margin-top: 5px;
+        }
+        
+        .energy-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            width: 80%;
+            transition: width 0.3s ease;
+        }
+        
+        .mission-objective {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 1rem;
+            border-radius: 10px;
+            border-left: 4px solid #3b82f6;
+            backdrop-filter: blur(10px);
+        }
+        
+        .game-world {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e3a8a 0%, #312e81 50%, #7c2d12 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .battlefield {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background: linear-gradient(0deg, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: 2rem;
+        }
+        
+        .player-character {
+            width: 120px;
+            height: 180px;
+            background: var(--character-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            border: 3px solid var(--character-color);
+            box-shadow: 0 0 30px var(--character-color);
+            animation: heroStance 2s ease-in-out infinite alternate;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .player-character:hover {
+            transform: scale(1.1);
+        }
+        
+        @keyframes heroStance {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-10px); }
+        }
+        
+        .enemy {
+            width: 100px;
+            height: 150px;
+            background: linear-gradient(145deg, #7f1d1d, #991b1b);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            border: 2px solid #dc2626;
+            animation: enemyThreat 1.5s ease-in-out infinite alternate;
+            cursor: pointer;
+        }
+        
+        @keyframes enemyThreat {
+            0% { transform: translateX(-5px); }
+            100% { transform: translateX(5px); }
+        }
+        
+        .power-effects {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 102;
+        }
+        
+        .effect-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--effect-color);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--effect-color);
+            animation: particleFloat 2s ease-out forwards;
+        }
+        
+        @keyframes particleFloat {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0) translateY(-100px);
+            }
+        }
+        
+        .action-buttons {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .action-btn {
+            background: linear-gradient(145deg, rgba(59, 130, 246, 0.8), rgba(147, 51, 234, 0.8));
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .action-btn:hover {
+            background: linear-gradient(145deg, rgba(59, 130, 246, 1), rgba(147, 51, 234, 1));
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        .cutscene {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(0, 0, 0, 0.9), rgba(30, 41, 59, 0.9));
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 103;
+        }
+        
+        .cutscene-text {
+            font-size: 1.5rem;
+            text-align: center;
+            max-width: 80%;
+            line-height: 1.6;
+            animation: typewriter 3s ease-in-out;
+        }
+        
+        @keyframes typewriter {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+            padding: 2rem;
+            border-radius: 15px;
+            border: 2px solid rgba(59, 130, 246, 0.5);
+            backdrop-filter: blur(20px);
+            text-align: center;
+            display: none;
+            z-index: 104;
+        }
+        
+        .hidden { display: none !important; }
+        .visible { display: flex !important; }
+        
+        /* Character-specific colors */
+        .iron-man { --character-color: #dc2626; --character-gradient: linear-gradient(145deg, #dc2626, #f59e0b); }
+        .thor { --character-color: #3b82f6; --character-gradient: linear-gradient(145deg, #3b82f6, #1d4ed8); }
+        .hulk { --character-color: #16a34a; --character-gradient: linear-gradient(145deg, #16a34a, #15803d); }
+        .captain-america { --character-color: #2563eb; --character-gradient: linear-gradient(145deg, #2563eb, #dc2626); }
+        .black-widow { --character-color: #7c2d12; --character-gradient: linear-gradient(145deg, #7c2d12, #000000); }
+        .hawkeye { --character-color: #7c3aed; --character-gradient: linear-gradient(145deg, #7c3aed, #4338ca); }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="stars"></div>
+        
+        <!-- Main Menu -->
+        <div class="main-menu" id="mainMenu">
+            <div class="logo">AVENGERS</div>
+            <div class="menu-buttons">
+                <button class="menu-btn" onclick="startGame()">START MISSION</button>
+                <button class="menu-btn" onclick="showCharacterSelect()">SELECT HERO</button>
+                <button class="menu-btn" onclick="showSettings()">SETTINGS</button>
+            </div>
+        </div>
+        
+        <!-- Character Selection -->
+        <div class="character-select" id="characterSelect">
+            <h2 style="text-align: center; font-size: 2.5rem; margin: 2rem 0; color: #3b82f6;">CHOOSE YOUR HERO</h2>
+            <div class="character-grid">
+                <div class="character-card iron-man" onclick="selectCharacter('iron-man', '🤖', 'Iron Man', 'Repulsors & Flight')">
+                    <div class="character-avatar">🤖</div>
+                    <div class="character-name">Iron Man</div>
+                    <div class="character-power">Repulsors & Flight</div>
+                    <div class="character-stats">
+                        <span>Tech: ⭐⭐⭐⭐⭐</span>
+                        <span>Power: ⭐⭐⭐⭐</span>
+                    </div>
+                </div>
+                
+                <div class="character-card thor" onclick="selectCharacter('thor', '⚡', 'Thor', 'Lightning & Mjolnir')">
+                    <div class="character-avatar">⚡</div>
+                    <div class="character-name">Thor</div>
+                    <div class="character-power">Lightning & Mjolnir</div>
+                    <div class="character-stats">
+                        <span>Magic: ⭐⭐⭐⭐⭐</span>
+                        <span>Strength: ⭐⭐⭐⭐⭐</span>
+                    </div>
+                </div>
+                
+                <div class="character-card hulk" onclick="selectCharacter('hulk', '💚', 'Hulk', 'Super Strength')">
+                    <div class="character-avatar">💚</div>
+                    <div class="character-name">Hulk</div>
+                    <div class="character-power">Super Strength</div>
+                    <div class="character-stats">
+                        <span>Strength: ⭐⭐⭐⭐⭐</span>
+                        <span>Durability: ⭐⭐⭐⭐⭐</span>
+                    </div>
+                </div>
+                
+                <div class="character-card captain-america" onclick="selectCharacter('captain-america', '🛡️', 'Captain America', 'Shield & Leadership')">
+                    <div class="character-avatar">🛡️</div>
+                    <div class="character-name">Captain America</div>
+                    <div class="character-power">Shield & Leadership</div>
+                    <div class="character-stats">
+                        <span>Leadership: ⭐⭐⭐⭐⭐</span>
+                        <span>Combat: ⭐⭐⭐⭐</span>
+                    </div>
+                </div>
+                
+                <div class="character-card black-widow" onclick="selectCharacter('black-widow', '🕷️', 'Black Widow', 'Stealth & Combat')">
+                    <div class="character-avatar">🕷️</div>
+                    <div class="character-name">Black Widow</div>
+                    <div class="character-power">Stealth & Combat</div>
+                    <div class="character-stats">
+                        <span>Stealth: ⭐⭐⭐⭐⭐</span>
+                        <span>Agility: ⭐⭐⭐⭐⭐</span>
+                    </div>
+                </div>
+                
+                <div class="character-card hawkeye" onclick="selectCharacter('hawkeye', '🏹', 'Hawkeye', 'Precision Archery')">
+                    <div class="character-avatar">🏹</div>
+                    <div class="character-name">Hawkeye</div>
+                    <div class="character-power">Precision Archery</div>
+                    <div class="character-stats">
+                        <span>Accuracy: ⭐⭐⭐⭐⭐</span>
+                        <span>Range: ⭐⭐⭐⭐</span>
+                    </div>
+                </div>
+            </div>
+            <button class="menu-btn" style="position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);" onclick="backToMenu()">BACK TO MENU</button>
+        </div>
+        
+        <!-- Game Screen -->
+        <div class="game-screen" id="gameScreen">
+            <div class="hud">
+                <div>
+                    <div style="color: #dc2626; font-weight: bold;">HEALTH</div>
+                    <div class="health-bar">
+                        <div class="health-fill" id="healthFill"></div>
+                    </div>
+                    <div style="color: #3b82f6; font-weight: bold; margin-top: 5px;">ENERGY</div>
+                    <div class="energy-bar">
+                        <div class="energy-fill" id="energyFill"></div>
+                    </div>
+                </div>
+                
+                <div class="mission-objective">
+                    <div style="color: #3b82f6; font-weight: bold;">MISSION OBJECTIVE</div>
+                    <div id="objective">Defeat all enemies and protect civilians</div>
+                </div>
+                
+                <div style="text-align: right;">
+                    <div style="color: #f59e0b; font-weight: bold;">SCORE</div>
+                    <div style="font-size: 1.5rem;" id="score">0</div>
+                    <div style="color: #16a34a; font-weight: bold;">ENEMIES</div>
+                    <div style="font-size: 1.2rem;" id="enemyCount">5</div>
+                </div>
+            </div>
+            
+            <div class="game-world">
+                <div class="battlefield" id="battlefield">
+                    <div class="player-character" id="playerCharacter" onclick="useBasicAttack()">
+                        🤖
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="useBasicAttack()">BASIC ATTACK</button>
+                    <button class="action-btn" onclick="useSpecialPower()">SPECIAL POWER</button>
+                    <button class="action-btn" onclick="useUltimate()">ULTIMATE</button>
+                    <button class="action-btn" onclick="backToMenu()">MENU</button>
+                </div>
+            </div>
+            
+            <div class="power-effects" id="powerEffects"></div>
+        </div>
+        
+        <!-- Cutscene -->
+        <div class="cutscene" id="cutscene">
+            <div class="cutscene-text" id="cutsceneText"></div>
+        </div>
+        
+        <!-- Modal -->
+        <div class="modal" id="modal">
+            <h3 id="modalTitle">Mission Complete!</h3>
+            <p id="modalText">You have successfully defeated all enemies!</p>
+            <button class="menu-btn" onclick="closeModal()">CONTINUE</button>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let gameState = {
+            selectedCharacter: 'iron-man',
+            characterEmoji: '🤖',
+            characterName: 'Iron Man',
+            characterPower: 'Repulsors & Flight',
+            health: 100,
+            energy: 80,
+            score: 0,
+            enemies: 5,
+            level: 1
+        };
+
+        const characters = {
+            'iron-man': { emoji: '🤖', name: 'Iron Man', power: 'Repulsors & Flight', class: 'iron-man' },
+            'thor': { emoji: '⚡', name: 'Thor', power: 'Lightning & Mjolnir', class: 'thor' },
+            'hulk': { emoji: '💚', name: 'Hulk', power: 'Super Strength', class: 'hulk' },
+            'captain-america': { emoji: '🛡️', name: 'Captain America', power: 'Shield & Leadership', class: 'captain-america' },
+            'black-widow': { emoji: '🕷️', name: 'Black Widow', power: 'Stealth & Combat', class: 'black-widow' },
+            'hawkeye': { emoji: '🏹', name: 'Hawkeye', power: 'Precision Archery', class: 'hawkeye' }
+        };
+
+        const powerEffects = {
+            'iron-man': { color: '#dc2626', particles: '✨' },
+            'thor': { color: '#3b82f6', particles: '⚡' },
+            'hulk': { color: '#16a34a', particles: '💥' },
+            'captain-america': { color: '#2563eb', particles: '⭐' },
+            'black-widow': { color: '#7c2d12', particles: '🔥' },
+            'hawkeye': { color: '#7c3aed', particles: '🎯' }
+        };
+
+        // Game Functions
+        function showCharacterSelect() {
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('characterSelect').style.display = 'block';
+        }
+
+        function backToMenu() {
+            document.getElementById('characterSelect').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'flex';
+        }
+
+        function selectCharacter(id, emoji, name, power) {
+            gameState.selectedCharacter = id;
+            gameState.characterEmoji = emoji;
+            gameState.characterName = name;
+            gameState.characterPower = power;
+            
+            // Update player character appearance
+            const playerChar = document.getElementById('playerCharacter');
+            playerChar.textContent = emoji;
+            playerChar.className = `player-character ${characters[id].class}`;
+            
+            // Show selection feedback
+            showCutscene(`${name} selected! Ready for battle!`);
+            setTimeout(() => {
+                document.getElementById('cutscene').style.display = 'none';
+                backToMenu();
+            }, 2000);
+        }
+
+        function startGame() {
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            
+            // Reset game state
+            gameState.health = 100;
+            gameState.energy = 80;
+            gameState.score = 0;
+            gameState.enemies = 5;
+            
+            updateHUD();
+            spawnEnemies();
+            showCutscene("Mission briefing: Hostile forces detected in the city. Neutralize all threats and protect civilians!");
+            
+            setTimeout(() => {
+                document.getElementById('cutscene').style.display = 'none';
+            }, 3000);
+        }
+
+        function updateHUD() {
+            document.getElementById('healthFill').style.width = gameState.health + '%';
+            document.getElementById('energyFill').style.width = gameState.energy + '%';
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('enemyCount').textContent = gameState.enemies;
+        }
+
+        function spawnEnemies() {
+            const battlefield = document.getElementById('battlefield');
+            
+            // Clear existing enemies
+            const existingEnemies = battlefield.querySelectorAll('.enemy');
+            existingEnemies.forEach(enemy => enemy.remove());
+            
+            // Spawn new enemies
+            for (let i = 0; i < gameState.enemies; i++) {
+                const enemy = document.createElement('div');
+                enemy.className = 'enemy';
+                enemy.textContent = '👹';
+                enemy.onclick = () => attackEnemy(enemy);
+                enemy.style.animationDelay = (i * 0.2) + 's';
+                battlefield.appendChild(enemy);
+            }
+        }
+
+        function attackEnemy(enemyElement) {
+            if (gameState.energy < 10) {
+                showModal('Insufficient Energy', 'You need more energy to attack!');
+                return;
+            }
+            
+            gameState.energy -= 10;
+            gameState.score += 100;
+            gameState.enemies--;
+            
+            // Create attack effect
+            createPowerEffect(enemyElement);
+            
+            // Remove enemy with animation
+            enemyElement.style.animation = 'none';
+            enemyElement.style.transform = 'scale(0) rotate(360deg)';
+            enemyElement.style.opacity = '0';
+            
+            setTimeout(() => {
+                enemyElement.remove();
+            }, 500);
+            
+            updateHUD();
+            
+            // Check win condition
+            if (gameState.enemies <= 0) {
+                setTimeout(() => {
+                    showModal('Mission Complete!', `Excellent work, ${gameState.characterName}! All enemies defeated. Score: ${gameState.score}`);
+                    // Spawn new wave
+                    gameState.enemies
